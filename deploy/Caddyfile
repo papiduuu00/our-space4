@@ -1,0 +1,13 @@
+# Automatic HTTPS for both the website and the Supabase API.
+# Caddy fetches free Let's Encrypt certificates for you — no manual SSL setup.
+
+# The website (Our Space)
+{$SITE_DOMAIN} {
+	reverse_proxy app:3000
+}
+
+# The Supabase API (auth + database + image storage), running in its own
+# compose on this same server and published on port 8000.
+{$API_DOMAIN} {
+	reverse_proxy host.docker.internal:8000
+}

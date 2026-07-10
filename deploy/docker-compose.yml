@@ -1,0 +1,43 @@
+# ============================================================================
+#  Our Space — the WEBSITE (app) + Caddy (automatic HTTPS)
+#  This runs alongside your self-hosted Supabase (the database + logins +
+#  image storage). See GOLIVE.md / GOLIVE2.md for the full walkthrough.
+#
+#  Values are read from a `.env` file next to this one (copy .env.example).
+# ============================================================================
+
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+      args:
+        NEXT_PUBLIC_SUPABASE_URL: ${NEXT_PUBLIC_SUPABASE_URL}
+        NEXT_PUBLIC_SUPABASE_ANON_KEY: ${NEXT_PUBLIC_SUPABASE_ANON_KEY}
+    restart: unless-stopped
+    expose:
+      - "3000"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "80:80"
+      - "443:443"
+    # host-gateway lets Caddy reach Supabase (running in its own compose on
+    # this same server) at host.docker.internal:8000.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN}
+      API_DOMAIN: ${API_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:
