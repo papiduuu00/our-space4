@@ -645,7 +645,7 @@ function SavingsModal({
             onChange={(e) => setTitle(e.target.value)}
           />
         </div>
-        <div className="grid grid-cols-[1fr_90px] gap-3">
+        <div className="grid grid-cols-[minmax(0,1fr)_90px] gap-3">
           <div>
             <label className="label" htmlFor="s-target">
               Target amount

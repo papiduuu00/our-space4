@@ -30,10 +30,10 @@ type Filter = "todo" | "all" | "done";
 export default function ShoppingPage() {
   const items = useTable<ShoppingItem>("shopping_items", () => 0);
   const cats = useTable<ShoppingCategory>("shopping_categories", (a, b) =>
-    a.name.localeCompare(b.name)
+    a.name.localeCompare(b.name, "hu")
   );
   const units = useTable<ShoppingUnit>("shopping_units", (a, b) =>
-    a.name.localeCompare(b.name)
+    a.name.localeCompare(b.name, "hu")
   );
   const { me, profileById } = useSession();
   const toast = useToast();
@@ -81,7 +81,8 @@ export default function ShoppingPage() {
       if (a[0] === UNCATEGORISED) return 1;
       if (b[0] === UNCATEGORISED) return -1;
       return (catById.get(a[0])?.name ?? "").localeCompare(
-        catById.get(b[0])?.name ?? ""
+        catById.get(b[0])?.name ?? "",
+        "hu"
       );
     });
   }, [visible, catById]);
@@ -279,7 +280,7 @@ export default function ShoppingPage() {
       {/* Quick add */}
       <form
         onSubmit={addItem}
-        className="card mb-5 grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-[1fr_5rem_7rem_10rem_auto] sm:items-center"
+        className="card mb-5 grid grid-cols-2 gap-2.5 p-3 sm:grid-cols-[minmax(0,1fr)_5rem_7rem_10rem_auto] sm:items-center"
       >
         <input
           className="field col-span-2 sm:col-span-1"
@@ -410,9 +411,9 @@ export default function ShoppingPage() {
                     <button
                       onClick={() => deleteCategory(cat)}
                       aria-label={`Delete ${cat.name} category`}
-                      className="ml-1 text-faint transition-colors hover:text-danger"
+                      className="-my-2 grid h-8 w-8 place-items-center rounded-full text-faint transition-colors hover:bg-surface-2 hover:text-danger"
                     >
-                      <Trash2 size={13} />
+                      <Trash2 size={14} />
                     </button>
                   )}
                 </div>
@@ -420,12 +421,15 @@ export default function ShoppingPage() {
                   {list.map((item) => (
                     <li
                       key={item.id}
-                      className="flex items-center gap-3 px-3.5 py-3"
+                      className="flex items-center gap-2 py-2 pr-1.5 pl-2 sm:gap-3 sm:pr-2.5 sm:pl-3"
                     >
                       <button
                         onClick={() => toggle(item)}
                         aria-label={item.is_done ? "Mark to buy" : "Mark bought"}
-                        className="grid h-6 w-6 shrink-0 place-items-center rounded-md border transition-colors"
+                        className="grid h-10 w-10 shrink-0 place-items-center"
+                      >
+                        <span
+                          className="grid h-6 w-6 place-items-center rounded-md border transition-colors"
                         style={{
                           borderColor: item.is_done
                             ? color
@@ -433,11 +437,12 @@ export default function ShoppingPage() {
                           background: item.is_done ? color : "transparent",
                         }}
                       >
-                        {item.is_done && <Check size={15} color="#fff" />}
+                          {item.is_done && <Check size={15} color="#fff" />}
+                        </span>
                       </button>
-                      <div className="min-w-0 flex-1">
+                      <div className="min-w-0 flex-1 py-1">
                         <p
-                          className="truncate font-medium"
+                          className="font-medium [overflow-wrap:anywhere]"
                           style={{
                             color: item.is_done
                               ? "var(--color-faint)"
@@ -449,24 +454,24 @@ export default function ShoppingPage() {
                         >
                           {item.name}
                           {item.quantity && (
-                            <span className="ml-2 text-sm font-normal text-muted">
+                            <span className="block text-sm font-normal text-muted sm:ml-2 sm:inline">
                               {item.quantity} {unitLabel(item.unit_id)}
                             </span>
                           )}
                         </p>
                       </div>
-                      <PersonBadge profile={profileById(item.created_by)} />
+                      <PersonBadge profile={profileById(item.created_by)} compact />
                       <button
                         onClick={() => setEditItem(item)}
                         aria-label="Edit item"
-                        className="grid h-8 w-8 place-items-center rounded-lg text-faint transition-colors hover:bg-surface-2 hover:text-ink"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-surface-2 hover:text-ink"
                       >
                         <Pencil size={15} />
                       </button>
                       <button
                         onClick={() => remove(item)}
                         aria-label="Remove"
-                        className="grid h-8 w-8 place-items-center rounded-lg text-faint transition-colors hover:bg-surface-2 hover:text-danger"
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-faint transition-colors hover:bg-surface-2 hover:text-danger"
                       >
                         <Trash2 size={16} />
                       </button>

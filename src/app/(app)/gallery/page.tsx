@@ -256,7 +256,7 @@ export default function GalleryPage() {
                           <button
                             onClick={() => deletePhoto(p)}
                             aria-label="Delete photo"
-                            className="absolute top-1.5 right-1.5 grid h-7 w-7 place-items-center rounded-full bg-black/55 text-white opacity-0 transition-opacity group-hover:opacity-100 focus:opacity-100"
+                            className="absolute top-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-black/55 text-white transition-opacity focus:opacity-100 [@media(hover:hover)]:opacity-0 [@media(hover:hover)]:group-hover:opacity-100"
                           >
                             <X size={14} />
                           </button>

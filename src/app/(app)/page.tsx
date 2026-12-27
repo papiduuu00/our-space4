@@ -125,7 +125,7 @@ export default function DashboardPage() {
       {/* Note of the day */}
       <LoveNote value={couple?.love_note ?? ""} onSave={(v) => save({ love_note: v })} />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Coming up */}
         <Widget
           href="/calendar"
@@ -154,7 +154,9 @@ export default function DashboardPage() {
                       {fmtDayLabel(e.start_at)}
                       {!e.all_day && (
                         <span className="inline-flex items-center gap-1">
-                          {" · "}
+                          <span className="mx-1" aria-hidden>
+                            ·
+                          </span>
                           <Clock size={11} className="inline" />
                           {fmtTime(e.start_at)}
                         </span>

@@ -108,16 +108,29 @@ export function Avatar({
   );
 }
 
-export function PersonBadge({ profile }: { profile?: Profile | null }) {
+/**
+ * Who added something. `compact` shows only the avatar on phones (the name
+ * appears from the `sm` breakpoint up), so busy rows keep room for content.
+ */
+export function PersonBadge({
+  profile,
+  compact = false,
+}: {
+  profile?: Profile | null;
+  compact?: boolean;
+}) {
   if (!profile) return null;
   const s = memberStyle(profile.color);
   return (
     <span
-      className="chip pl-1"
+      className={`chip shrink-0 pl-1 ${compact ? "max-sm:p-0.5" : ""}`}
       style={{ background: s.soft, color: s.ink }}
+      title={profile.name}
     >
       <Avatar profile={profile} size={16} />
-      {profile.name}
+      <span className={compact ? "max-sm:sr-only" : undefined}>
+        {profile.name}
+      </span>
     </span>
   );
 }

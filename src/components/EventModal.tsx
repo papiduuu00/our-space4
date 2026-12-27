@@ -173,8 +173,8 @@ export function EventModal({
           />
         </div>
 
-        {/* Date range */}
-        <div className="grid grid-cols-2 gap-3">
+        {/* Date range (stacked on very narrow phones so dates aren't clipped) */}
+        <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2">
           <div>
             <label className="label" htmlFor="e-start-date">
               Start date

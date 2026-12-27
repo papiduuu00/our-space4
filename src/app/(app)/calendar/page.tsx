@@ -66,6 +66,9 @@ export default function CalendarPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState<CalendarEvent | null>(null);
   const [defaultDate, setDefaultDate] = useState(new Date());
+  // Phones show dots instead of event chips, so tapping a day reveals that
+  // day's agenda below the grid instead of jumping straight into "new event".
+  const [selectedDay, setSelectedDay] = useState<Date | null>(null);
 
   const filtered = useMemo(() => {
     if (filter === "all") return rows;
@@ -122,6 +125,18 @@ export default function CalendarPage() {
       (owner === "kinga" ? "Kinga" : "Dávid")
     );
   }
+
+  function onDayClick(day: Date) {
+    if (window.matchMedia("(min-width: 640px)").matches) {
+      openNew(day);
+      return;
+    }
+    setSelectedDay((prev) => (prev && isSameDay(prev, day) ? null : day));
+  }
+
+  const selectedEvents = selectedDay
+    ? byDay.get(format(selectedDay, "yyyy-MM-dd")) ?? []
+    : [];
 
   function openNew(date: Date) {
     setEditing(null);
@@ -217,7 +232,7 @@ export default function CalendarPage() {
         })}
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[1.6fr_1fr]">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         {/* Month grid */}
         <div className="card overflow-hidden p-3 sm:p-4">
           <div className="mb-3 flex items-center justify-between px-1">
@@ -263,15 +278,23 @@ export default function CalendarPage() {
               const events = byDay.get(key) ?? [];
               const inMonth = isSameMonth(day, cursor);
               const today = isToday(day);
+              const selected = !!selectedDay && isSameDay(day, selectedDay);
               return (
                 <button
                   key={key}
-                  onClick={() => openNew(day)}
-                  className="group relative flex min-h-[62px] flex-col p-1.5 text-left transition-colors hover:bg-surface-2 sm:min-h-[92px]"
+                  onClick={() => onDayClick(day)}
+                  aria-label={format(day, "EEEE d MMMM")}
+                  aria-pressed={selected || undefined}
+                  className="group relative flex min-h-[56px] min-w-0 flex-col items-center p-1 text-left transition-colors hover:bg-surface-2 sm:min-h-[92px] sm:items-stretch sm:p-1.5"
                   style={{
-                    background: inMonth
-                      ? "var(--color-surface)"
-                      : "var(--color-canvas)",
+                    background: selected
+                      ? "var(--color-surface-2)"
+                      : inMonth
+                        ? "var(--color-surface)"
+                        : "var(--color-canvas)",
+                    boxShadow: selected
+                      ? "inset 0 0 0 2px var(--color-ink)"
+                      : undefined,
                   }}
                 >
                   <span
@@ -321,11 +344,11 @@ export default function CalendarPage() {
                   </span>
 
                   {/* Mobile: dots */}
-                  <span className="mt-auto flex flex-wrap gap-0.5 sm:hidden">
+                  <span className="mt-auto flex flex-wrap justify-center gap-0.5 pb-0.5 sm:hidden">
                     {events.slice(0, 4).map((e) => (
                       <span
                         key={e.id}
-                        className="h-1.5 w-1.5 rounded-full"
+                        className="h-[5px] w-[5px] rounded-full"
                         style={{ background: eventColor(e) }}
                       />
                     ))}
@@ -334,6 +357,49 @@ export default function CalendarPage() {
               );
             })}
           </div>
+
+          {/* Phone: agenda for the tapped day */}
+          {selectedDay && (
+            <div className="animate-fade-in mt-3 sm:hidden">
+              <div className="mb-2 flex items-center justify-between gap-2 px-1">
+                <p className="font-semibold text-ink">
+                  {format(selectedDay, "EEEE, d MMMM")}
+                </p>
+                <button
+                  className="btn btn-secondary min-h-9 px-3 py-1.5 text-sm"
+                  onClick={() => openNew(selectedDay)}
+                >
+                  <Plus size={15} /> Add
+                </button>
+              </div>
+              {selectedEvents.length === 0 ? (
+                <p className="px-1 text-sm text-muted">Nothing planned this day.</p>
+              ) : (
+                <ul className="space-y-1.5">
+                  {selectedEvents.map((e) => (
+                    <li key={e.id}>
+                      <button
+                        onClick={() => openEdit(e)}
+                        className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2.5 text-left"
+                        style={{ background: EVENT_OWNERS[e.owner]?.soft }}
+                      >
+                        <span
+                          className="h-2 w-2 shrink-0 rounded-full"
+                          style={{ background: eventColor(e) }}
+                        />
+                        <span className="min-w-0 flex-1 truncate font-medium text-ink">
+                          {e.title}
+                        </span>
+                        <span className="shrink-0 text-sm text-muted">
+                          {e.all_day || isMultiDay(e) ? "All day" : fmtTime(e.start_at)}
+                        </span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Upcoming */}
@@ -359,7 +425,7 @@ export default function CalendarPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center justify-between gap-2">
-                        <p className="truncate font-semibold text-ink">
+                        <p className="min-w-0 truncate font-semibold text-ink">
                           {e.title}
                         </p>
                         <span
@@ -379,7 +445,9 @@ export default function CalendarPage() {
                         )}
                         {!e.all_day && !isMultiDay(e) && (
                           <span className="inline-flex items-center gap-1">
-                            {" · "}
+                            <span className="mx-1" aria-hidden>
+                              ·
+                            </span>
                             <Clock size={13} className="inline" />
                             {fmtTime(e.start_at)}
                           </span>

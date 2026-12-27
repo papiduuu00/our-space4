@@ -1,7 +1,16 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, NotebookPen, Pin, PinOff, Trash2, Check, Pencil } from "lucide-react";
+import {
+  Plus,
+  NotebookPen,
+  Pin,
+  PinOff,
+  Trash2,
+  Check,
+  Pencil,
+  ChevronDown,
+} from "lucide-react";
 import { useTable } from "@/hooks/useTable";
 import { useSession } from "@/hooks/useSession";
 import { useToast } from "@/components/Toast";
@@ -15,6 +24,15 @@ import {
 } from "@/components/ui";
 import { fmtRelative } from "@/lib/format";
 import type { Note } from "@/lib/types";
+
+// Long notes are collapsed in the list so one shopping list doesn't take
+// over the whole page; the full text is one tap away.
+const CLAMP_LINES = 10;
+const CLAMP_CHARS = 420;
+
+function isLong(body: string) {
+  return body.split("\n").length > CLAMP_LINES || body.length > CLAMP_CHARS;
+}
 
 function compare(a: Note, b: Note) {
   if (a.pinned !== b.pinned) return a.pinned ? -1 : 1;
@@ -32,6 +50,16 @@ export default function NotesPage() {
   const [editing, setEditing] = useState<Note | null>(null);
   const [title, setTitle] = useState("");
   const [body, setBody] = useState("");
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
+
+  function toggleExpanded(id: string) {
+    setExpanded((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (open) {
@@ -136,7 +164,10 @@ export default function NotesPage() {
         />
       ) : (
         <div className="columns-1 gap-4 sm:columns-2 lg:columns-3 [&>*]:mb-4">
-          {rows.map((n) => (
+          {rows.map((n) => {
+            const long = isLong(n.body);
+            const isExpanded = expanded.has(n.id);
+            return (
             <article
               key={n.id}
               className="card break-inside-avoid p-4"
@@ -148,14 +179,16 @@ export default function NotesPage() {
             >
               <div className="mb-1 flex items-start justify-between gap-2">
                 {n.title ? (
-                  <h3 className="font-semibold text-ink">{n.title}</h3>
+                  <h3 className="min-w-0 font-semibold break-words text-ink">
+                    {n.title}
+                  </h3>
                 ) : (
                   <span />
                 )}
                 <button
                   onClick={() => togglePin(n)}
                   aria-label={n.pinned ? "Unpin" : "Pin"}
-                  className="btn-ghost -mt-1 -mr-1 grid h-8 w-8 shrink-0 place-items-center rounded-lg"
+                  className="btn-ghost -mt-1.5 -mr-1.5 grid h-9 w-9 shrink-0 place-items-center rounded-full"
                   style={n.pinned ? { color: "var(--color-amber)" } : undefined}
                 >
                   {n.pinned ? <Pin size={16} /> : <PinOff size={16} />}
@@ -165,34 +198,53 @@ export default function NotesPage() {
                 onClick={() => openEdit(n)}
                 className="block w-full text-left"
               >
-                <p className="whitespace-pre-wrap text-[0.95rem] leading-relaxed text-ink">
+                <p
+                  className={`text-[0.95rem] leading-relaxed [overflow-wrap:anywhere] whitespace-pre-wrap text-ink ${
+                    long && !isExpanded ? "line-clamp-[10]" : ""
+                  }`}
+                >
                   {n.body}
                 </p>
               </button>
-              <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2.5">
+              {long && (
+                <button
+                  onClick={() => toggleExpanded(n.id)}
+                  className="mt-1.5 inline-flex min-h-9 items-center gap-1 text-sm font-medium text-muted transition-colors hover:text-ink"
+                  aria-expanded={isExpanded}
+                >
+                  {isExpanded ? "Show less" : "Show more"}
+                  <ChevronDown
+                    size={15}
+                    className="transition-transform"
+                    style={{ transform: isExpanded ? "rotate(180deg)" : "none" }}
+                  />
+                </button>
+              )}
+              <div className="mt-3 flex items-center justify-between gap-2 border-t pt-2">
                 <span className="text-xs text-faint">
                   {fmtRelative(n.updated_at)}
                 </span>
-                <div className="flex items-center gap-1.5">
-                  <PersonBadge profile={profileById(n.created_by)} />
+                <div className="flex items-center gap-1">
+                  <PersonBadge profile={profileById(n.created_by)} compact />
                   <button
                     onClick={() => openEdit(n)}
                     aria-label="Edit note"
-                    className="grid h-7 w-7 place-items-center rounded-lg text-faint transition-colors hover:bg-surface-2 hover:text-ink"
+                    className="grid h-9 w-9 place-items-center rounded-full text-faint transition-colors hover:bg-surface-2 hover:text-ink"
                   >
                     <Pencil size={15} />
                   </button>
                   <button
                     onClick={() => del(n)}
                     aria-label="Delete note"
-                    className="grid h-7 w-7 place-items-center rounded-lg text-faint transition-colors hover:bg-surface-2 hover:text-danger"
+                    className="grid h-9 w-9 place-items-center rounded-full text-faint transition-colors hover:bg-surface-2 hover:text-danger"
                   >
                     <Trash2 size={15} />
                   </button>
                 </div>
               </div>
             </article>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -219,7 +271,7 @@ export default function NotesPage() {
             onChange={(e) => setTitle(e.target.value)}
           />
           <textarea
-            className="field min-h-[160px]"
+            className="field min-h-[200px] sm:min-h-[320px]"
             placeholder="Write it down…"
             value={body}
             onChange={(e) => setBody(e.target.value)}

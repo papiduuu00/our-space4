@@ -109,7 +109,25 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
   text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+  /* Keep anchored scrolling clear of the sticky header. */
+  scroll-padding-top: 5rem;
+}
+
+/* Long words / URLs never push a layout wider than the screen. */
+h1,
+h2,
+h3,
+p,
+li {
+  overflow-wrap: break-word;
+}
+
+img,
+video {
+  max-width: 100%;
 }
 
 body {
@@ -255,6 +273,25 @@ body {
     border-color: var(--color-ink);
     box-shadow: 0 0 0 4px var(--ring);
   }
+  /* iOS Safari gives date/time inputs a wide intrinsic size and its own
+     look, which makes them burst out of narrow grid columns. */
+  input.field[type="date"],
+  input.field[type="time"],
+  input.field[type="datetime-local"] {
+    -webkit-appearance: none;
+    appearance: none;
+    min-width: 0;
+    display: block;
+    text-align: left;
+  }
+  input.field::-webkit-date-and-time-value {
+    text-align: left;
+  }
+  select.field {
+    min-width: 0;
+    text-overflow: ellipsis;
+  }
+
   textarea.field {
     min-height: 96px;
     resize: vertical;
