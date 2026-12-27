@@ -342,8 +342,8 @@ export default function ShoppingPage() {
       </form>
 
       {/* Filters + manage */}
-      <div className="mb-4 flex items-center justify-between gap-2">
-        <div className="flex gap-1.5">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <div className="segmented">
           {(
             [
               ["todo", "To buy"],
@@ -357,10 +357,8 @@ export default function ShoppingPage() {
               className="chip"
               style={{
                 background:
-                  filter === key
-                    ? "var(--color-primary)"
-                    : "var(--color-surface-2)",
-                color: filter === key ? "#fff" : "var(--color-muted)",
+                  filter === key ? "var(--color-primary)" : "transparent",
+                color: filter === key ? "var(--color-on-primary)" : "var(--color-muted)",
                 cursor: "pointer",
                 padding: "0.4rem 0.85rem",
               }}
@@ -372,12 +370,12 @@ export default function ShoppingPage() {
         <div className="flex items-center gap-1">
           <button
             onClick={() => setManageOpen(true)}
-            className="btn btn-ghost text-sm"
+            className="btn btn-ghost px-3 text-sm"
           >
             <SlidersHorizontal size={16} /> Manage
           </button>
           {doneCount > 0 && (
-            <button onClick={clearBought} className="btn btn-ghost text-sm">
+            <button onClick={clearBought} className="btn btn-ghost px-3 text-sm">
               <Trash2 size={16} /> Clear
             </button>
           )}

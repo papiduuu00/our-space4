@@ -198,7 +198,11 @@ export default function CalendarPage() {
                 background: active
                   ? o.color ?? "var(--color-primary)"
                   : "var(--color-surface-2)",
-                color: active ? "#fff" : "var(--color-muted)",
+                color: active
+                  ? o.color
+                    ? "#fff"
+                    : "var(--color-on-primary)"
+                  : "var(--color-muted)",
               }}
             >
               {o.color && (
@@ -275,7 +279,7 @@ export default function CalendarPage() {
                     style={{
                       background: today ? "var(--color-primary)" : "transparent",
                       color: today
-                        ? "#fff"
+                        ? "var(--color-on-primary)"
                         : inMonth
                           ? "var(--color-muted)"
                           : "var(--color-faint)",

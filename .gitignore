@@ -4,3 +4,9 @@ out/
 build/
 .DS_Store
 *.local
+# Secrets — never commit these
+.env
+.env.*
+!.env.example
+*.tgz
+!.env.local.example

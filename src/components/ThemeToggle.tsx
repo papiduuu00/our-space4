@@ -3,10 +3,30 @@
 import { Sun, Moon } from "lucide-react";
 import { useTheme } from "@/hooks/useTheme";
 
-/** A tasteful sliding sun/moon switch for light ↔ dark. */
-export function ThemeToggle({ className = "" }: { className?: string }) {
+/** A tasteful sliding sun/moon switch for light ↔ dark (or a round icon button). */
+export function ThemeToggle({
+  className = "",
+  variant = "switch",
+}: {
+  className?: string;
+  variant?: "switch" | "icon";
+}) {
   const { theme, toggle } = useTheme();
   const dark = theme === "dark";
+
+  if (variant === "icon") {
+    return (
+      <button
+        type="button"
+        onClick={toggle}
+        aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
+        title={dark ? "Light mode" : "Dark mode"}
+        className={`icon-btn ${className}`}
+      >
+        {dark ? <Sun size={17} /> : <Moon size={17} />}
+      </button>
+    );
+  }
 
   return (
     <button
@@ -17,7 +37,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       onClick={toggle}
       className={`relative inline-flex h-8 w-[58px] shrink-0 items-center rounded-full border transition-colors ${className}`}
       style={{
-        background: dark ? "var(--color-primary-soft)" : "var(--color-surface-2)",
+        background: "var(--color-surface-2)",
         borderColor: "var(--color-line-strong)",
       }}
     >
@@ -30,7 +50,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       <Moon
         size={13}
         className="absolute right-1.5"
-        style={{ color: dark ? "var(--color-primary)" : "var(--color-faint)" }}
+        style={{ color: dark ? "var(--color-ink)" : "var(--color-faint)" }}
       />
       {/* knob */}
       <span
@@ -42,7 +62,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
         }}
       >
         {dark ? (
-          <Moon size={13} style={{ color: "var(--color-primary)" }} />
+          <Moon size={13} style={{ color: "var(--color-ink)" }} />
         ) : (
           <Sun size={14} style={{ color: "var(--color-amber)" }} />
         )}

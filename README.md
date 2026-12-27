@@ -1,11 +1,8 @@
-# Our Space 🤍 (v3)
+# Our Space 🤍 (v5)
 
 A private, login-gated web app for two people (Kinga & Dávid) to share their
 everyday life together. Nothing is visible until you sign in, and only two
 accounts can ever exist.
-
-> This is **version 3**. The `our-space` (v1) and `our-space2` (v2) folders are
-> left untouched as backups.
 
 ## What's inside
 
@@ -30,19 +27,17 @@ Everything syncs **live** between your devices in real time.
 
 ## 👉 Deploying
 
-- **[UPDATE.md](./UPDATE.md)** — push v3 to your live site on the free cloud
-  services (Supabase + Vercel), keeping all your data. Includes the `.gitignore`
-  fix so GitHub never tries to upload `node_modules`.
-- **[GOLIVE.md](./GOLIVE.md)** — run *everything yourself* on a **free** cloud
-  server you own (site + database + photos).
-- **[GOLIVE2.md](./GOLIVE2.md)** — the same, on a small **paid** server
-  (~€4/month) that's more reliable.
-- **[SETUP.md](./SETUP.md)** — the original from-scratch install guide.
+- **[ORACLE.md](./ORACLE.md)** — run everything yourself (site + database +
+  photos) on a **free Oracle Cloud** server with `kdspace.hu`, including the
+  move from Hetzner with all data. *(Hungarian.)*
+- **[UPDATE.md](./UPDATE.md)** — what changed in the latest version.
+- **[SETUP.md](./SETUP.md)** — the original from-scratch install guide
+  (Supabase Cloud + Vercel).
 
 ## Tech
 
 - **Next.js 16** (App Router) + **React 19** + **TypeScript**
-- **Tailwind CSS v4** with a custom warm, clean-modern design system
+- **Tailwind CSS v4** with a custom neutral, clean-modern design system
 - **Supabase** — auth, Postgres database, storage, and realtime
 - **react-easy-crop** for image cropping; **date-fns**, **lucide-react** icons
 
@@ -61,7 +56,7 @@ src/
   proxy.ts            Auth gate (Next.js 16 "proxy" = middleware)
 supabase/schema.sql       Full one-click setup (fresh install)
 supabase/migration-v3.sql Add v3 features to an existing v2 database
-Dockerfile, deploy/       Self-hosting (see GOLIVE.md / GOLIVE2.md)
+Dockerfile, deploy/       Self-hosting + backup/restore scripts (see ORACLE.md)
 ```
 
 ## Local development

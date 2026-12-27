@@ -1,13 +1,27 @@
 # Automatic HTTPS for both the website and the Supabase API.
 # Caddy fetches free Let's Encrypt certificates for you — no manual SSL setup.
 
+(security_headers) {
+	encode zstd gzip
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+}
+
 # The website (Our Space)
 {$SITE_DOMAIN} {
+	import security_headers
+	header X-Frame-Options "DENY"
 	reverse_proxy app:3000
 }
 
-# The Supabase API (auth + database + image storage), running in its own
-# compose on this same server and published on port 8000.
+# The Supabase API (auth + database + image storage). Caddy joins Supabase's
+# own Docker network and talks to its gateway (Kong) directly — this avoids
+# Oracle Ubuntu's host firewall, which blocks container → host traffic.
 {$API_DOMAIN} {
-	reverse_proxy host.docker.internal:8000
+	import security_headers
+	reverse_proxy kong:8000
 }

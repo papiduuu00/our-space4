@@ -1,4 +1,4 @@
-# ---- Our Space: production image for self-hosting (see GOLIVE.md) ----
+# ---- Our Space: production image for self-hosting (see ORACLE.md) ----
 # Multi-stage build producing a small, standalone Next.js server.
 
 FROM node:22-alpine AS deps

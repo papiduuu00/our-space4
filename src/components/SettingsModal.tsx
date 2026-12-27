@@ -118,9 +118,10 @@ export function SettingsModal({
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Change profile photo"
-              className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full border-2 text-white"
+              className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full border-2"
               style={{
                 background: "var(--color-primary)",
+                color: "var(--color-on-primary)",
                 borderColor: "var(--color-surface)",
               }}
             >

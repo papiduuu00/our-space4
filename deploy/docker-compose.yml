@@ -1,10 +1,17 @@
 # ============================================================================
 #  Our Space — the WEBSITE (app) + Caddy (automatic HTTPS)
-#  This runs alongside your self-hosted Supabase (the database + logins +
-#  image storage). See GOLIVE.md / GOLIVE2.md for the full walkthrough.
+#  Runs next to your self-hosted Supabase (database + logins + photos) on the
+#  same server. Full walkthrough (Oracle Cloud Always Free): ../ORACLE.md
 #
-#  Values are read from a `.env` file next to this one (copy .env.example).
+#  Values are read from a `.env` file next to this one (cp .env.example .env).
+#  Start Supabase FIRST — this stack joins its Docker network.
 # ============================================================================
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
 
 services:
   app:
@@ -17,6 +24,7 @@ services:
     restart: unless-stopped
     expose:
       - "3000"
+    logging: *logging
 
   caddy:
     image: caddy:2-alpine
@@ -26,10 +34,7 @@ services:
     ports:
       - "80:80"
       - "443:443"
-    # host-gateway lets Caddy reach Supabase (running in its own compose on
-    # this same server) at host.docker.internal:8000.
-    extra_hosts:
-      - "host.docker.internal:host-gateway"
+      - "443:443/udp"
     environment:
       SITE_DOMAIN: ${SITE_DOMAIN}
       API_DOMAIN: ${API_DOMAIN}
@@ -37,6 +42,20 @@ services:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks:
+      default:
+        # The website's server-side code calls the API domain (to check
+        # logins). This alias makes that call go straight to Caddy inside
+        # Docker instead of out to the internet and back.
+        aliases:
+          - ${API_DOMAIN}
+      supabase: {}
+    logging: *logging
+
+networks:
+  supabase:
+    name: supabase_default
+    external: true
 
 volumes:
   caddy_data:

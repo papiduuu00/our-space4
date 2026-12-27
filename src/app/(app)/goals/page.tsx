@@ -38,7 +38,7 @@ export default function GoalsPage() {
         subtitle="Dream it, plan it, save for it — together."
       />
 
-      <div className="mb-5 inline-flex rounded-xl border bg-surface p-1">
+      <div className="segmented mb-5">
         {(
           [
             ["goals", "Goals & ideas", Target],
@@ -48,10 +48,10 @@ export default function GoalsPage() {
           <button
             key={key}
             onClick={() => setTab(key)}
-            className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors"
+            className="flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold transition-colors"
             style={{
               background: tab === key ? "var(--color-primary)" : "transparent",
-              color: tab === key ? "#fff" : "var(--color-muted)",
+              color: tab === key ? "var(--color-on-primary)" : "var(--color-muted)",
             }}
           >
             <Icon size={16} /> {label}
@@ -154,7 +154,12 @@ function GoalsSection() {
                       ? "var(--color-primary)"
                       : GOAL_TYPES[key].color
                     : "var(--color-surface-2)",
-                color: filter === key ? "#fff" : "var(--color-muted)",
+                color:
+                  filter === key
+                    ? key === "all"
+                      ? "var(--color-on-primary)"
+                      : "#fff"
+                    : "var(--color-muted)",
               }}
             >
               {key === "all" ? "All" : GOAL_TYPES[key].label}

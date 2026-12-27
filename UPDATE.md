@@ -1,26 +1,26 @@
-# Our Space — v4 changes 🤍
+# Our Space — v5 changes 🤍
 
-This is **version 4**, in the `our-space4` folder. Your `our-space` (v1),
-`our-space2` (v2) and `our-space3` (v3) folders are left untouched as backups.
+## What changed in v5
 
-## What changed in v4
-
-- **Shopping dropdowns** — the plain “Unit” and “Uncategorised” first entries are
-  gone. Each dropdown now shows a faint prompt that isn't a selectable option;
-  a unit and category are still optional (an item can have neither, and items
-  with no category still group under “Uncategorised”).
-- **Neater on phones & tablets** — the shopping add form (and other cramped
-  spots) now lay out cleanly on small screens instead of shifting around.
-- **Cookbook photos** — now **one photo per meal**, framed with the same crop
-  tool as the profile picture, matching the wide card shape exactly. Tapping a
-  meal's photo opens it in the pop-up viewer (like the Gallery) instead of a new
-  browser tab.
-- Everything else is unchanged.
+- **New look** — a calm, neutral, monochrome design: soft grey background,
+  white rounded cards, black accent pills, and the clean Inter typeface
+  throughout. Dark mode got the same treatment (deep graphite).
+- **New navigation** — on laptops, desktops and tablets the sections sit in a
+  pill-shaped tab bar at the top; on phones there's a floating bottom bar with
+  a "More" sheet (Notes, Gallery, Goals, dark mode, settings, sign out).
+- **Home dashboard** — three columns on wide screens, two on tablets, one on
+  phones.
+- **Self-hosting on Oracle Cloud (free)** — new `ORACLE.md` guide, plus
+  `deploy/setup-server.sh`, `deploy/backup.sh` and `deploy/restore.sh` to move
+  everything from Hetzner with all data and photos, and to take daily backups.
+  Caddy now talks to Supabase over Docker's internal network (works with
+  Oracle's firewall), with compression and security headers.
 
 ## Deploying
 
-**No database changes are needed for v4** — nothing to run in Supabase.
+**No database changes are needed** — nothing to run in Supabase.
+Follow [ORACLE.md](./ORACLE.md) to move to the free server. Updating later:
 
-Put the new code live the same way you did last time (publish the `our-space4`
-folder and point your host at it). If you're self-hosting, rebuild from the
-`our-space4` folder. That's all.
+```bash
+cd ~/our-space && git pull && cd deploy && docker compose up -d --build
+```

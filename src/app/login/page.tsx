@@ -150,9 +150,10 @@ export default function LoginPage() {
 function Monogram() {
   return (
     <div
-      className="mx-auto grid h-16 w-16 place-items-center rounded-2xl text-white"
+      className="mx-auto grid h-16 w-16 place-items-center rounded-full"
       style={{
         background: "var(--color-primary)",
+        color: "var(--color-on-primary)",
         boxShadow: "var(--shadow-md)",
       }}
     >

@@ -109,14 +109,14 @@ export default function DashboardPage() {
         </p>
         <h1 className="section-title mt-1 text-[26px] text-ink sm:text-3xl">
           {greeting()}
-          {me ? `, ${me.name}` : ""} <span className="text-primary">🤍</span>
+          {me ? `, ${me.name}` : ""} <span>🤍</span>
         </h1>
         {daysTogether !== null && partner && (
           <div
             className="mt-3 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-sm font-medium"
-            style={{ background: "var(--color-primary-soft)", color: "var(--color-primary-hover)" }}
+            style={{ background: "var(--color-surface)", color: "var(--color-ink)", border: "1px solid var(--color-line)", boxShadow: "var(--shadow-sm)" }}
           >
-            <Heart size={15} style={{ fill: "var(--color-primary)", color: "var(--color-primary)" }} />
+            <Heart size={15} style={{ fill: "var(--color-kinga)", color: "var(--color-kinga)" }} />
             Day {daysTogether.toLocaleString("en-US")} with {partner.name}
           </div>
         )}
@@ -125,7 +125,7 @@ export default function DashboardPage() {
       {/* Note of the day */}
       <LoveNote value={couple?.love_note ?? ""} onSave={(v) => save({ love_note: v })} />
 
-      <div className="grid gap-4 md:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {/* Coming up */}
         <Widget
           href="/calendar"
@@ -190,7 +190,7 @@ export default function DashboardPage() {
           href="/meals"
           icon={<ChefHat size={18} />}
           title="From the cookbook"
-          accent="var(--color-primary)"
+          accent="var(--color-amber)"
         >
           {latestMeal ? (
             <div className="flex items-center gap-3">
@@ -386,8 +386,11 @@ function Widget({
       <div className="mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <span
-            className="grid h-8 w-8 place-items-center rounded-lg text-white"
-            style={{ background: accent }}
+            className="grid h-9 w-9 place-items-center rounded-full"
+            style={{
+              color: accent,
+              background: `color-mix(in srgb, ${accent} 12%, transparent)`,
+            }}
           >
             {icon}
           </span>
@@ -422,8 +425,7 @@ function LoveNote({
       className="card p-4"
       style={{
         background:
-          "linear-gradient(120deg, var(--color-kinga-soft), var(--color-primary-soft))",
-        borderColor: "transparent",
+          "linear-gradient(120deg, var(--color-kinga-soft), var(--color-surface) 75%)",
       }}
     >
       <div className="mb-1.5 flex items-center gap-2">
